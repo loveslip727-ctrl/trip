@@ -1,0 +1,906 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0" />
+<title>출장 보고서</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@400;500;600;700;800;900&family=Noto+Serif+KR:wght@700;900&display=swap" rel="stylesheet" media="print" onload="this.media='all'" />
+<noscript><link href="https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@400;500;600;700;800;900&family=Noto+Serif+KR:wght@700;900&display=swap" rel="stylesheet" /></noscript>
+<style>
+  :root {
+    --navy: #0d1f3c;
+    --navy2: #1a3a5c;
+    --blue: #1d4ed8;
+    --blue-light: #3b82f6;
+    --accent: #f59e0b;
+    --green: #059669;
+    --red: #dc2626;
+    --gray0: #f8fafc;
+    --gray1: #f1f5f9;
+    --gray2: #e2e8f0;
+    --gray3: #cbd5e1;
+    --gray5: #64748b;
+    --gray7: #334155;
+    --gray9: #0f172a;
+    --white: #ffffff;
+    --radius: 14px;
+    --shadow: 0 20px 60px rgba(13,31,60,0.18), 0 4px 16px rgba(13,31,60,0.10);
+  }
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+  body {
+    font-family: 'Noto Sans KR', sans-serif;
+    background: var(--navy);
+    min-height: 100vh;
+    display: flex;
+    align-items: flex-start;
+    justify-content: center;
+    padding: 32px 16px 60px;
+    background-image:
+      radial-gradient(ellipse at 20% 20%, rgba(29,78,216,0.18) 0%, transparent 55%),
+      radial-gradient(ellipse at 80% 80%, rgba(245,158,11,0.08) 0%, transparent 50%);
+  }
+
+  .card {
+    background: var(--white);
+    border-radius: 22px;
+    width: 100%;
+    max-width: 540px;
+    box-shadow: var(--shadow);
+    overflow: hidden;
+    animation: slideUp 0.5s cubic-bezier(.22,.68,0,1.2) both;
+  }
+  @keyframes slideUp {
+    from { opacity: 0; transform: translateY(28px); }
+    to   { opacity: 1; transform: translateY(0); }
+  }
+
+  /* ─── Header ─── */
+  .card-header {
+    background: linear-gradient(135deg, var(--navy) 0%, var(--navy2) 100%);
+    padding: 28px 32px 24px;
+    position: relative;
+    overflow: hidden;
+  }
+  .card-header::after {
+    content: '';
+    position: absolute;
+    right: -30px; top: -30px;
+    width: 140px; height: 140px;
+    border-radius: 50%;
+    background: rgba(245,158,11,0.10);
+    pointer-events: none;
+  }
+  .header-eyebrow {
+    font-size: 10px;
+    font-weight: 700;
+    letter-spacing: 3px;
+    color: var(--accent);
+    text-transform: uppercase;
+    margin-bottom: 6px;
+  }
+  .header-title {
+    font-family: 'Noto Serif KR', serif;
+    font-size: 26px;
+    font-weight: 900;
+    color: var(--white);
+    margin-bottom: 4px;
+  }
+  .header-date {
+    font-size: 12px;
+    color: rgba(255,255,255,0.5);
+  }
+
+  /* ─── Step bar ─── */
+  .step-bar {
+    display: flex;
+    align-items: center;
+    padding: 20px 28px 0;
+  }
+  .step-item {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 5px;
+  }
+  .step-circle {
+    width: 30px; height: 30px;
+    border-radius: 50%;
+    display: flex; align-items: center; justify-content: center;
+    font-size: 13px; font-weight: 700;
+    transition: all 0.3s;
+    background: var(--gray2);
+    color: var(--gray5);
+  }
+  .step-circle.active  { background: var(--blue); color: #fff; box-shadow: 0 0 0 4px rgba(29,78,216,0.15); }
+  .step-circle.done    { background: var(--navy2); color: #fff; }
+  .step-label {
+    font-size: 10px;
+    font-weight: 600;
+    color: var(--gray5);
+    white-space: nowrap;
+    transition: color 0.3s;
+  }
+  .step-label.active { color: var(--blue); }
+  .step-label.done   { color: var(--navy2); }
+  .step-line {
+    flex: 1;
+    height: 2px;
+    background: var(--gray2);
+    margin: 0 6px;
+    margin-bottom: 18px;
+    transition: background 0.3s;
+  }
+  .step-line.done { background: var(--navy2); }
+
+  /* ─── Body ─── */
+  .card-body { padding: 24px 28px 28px; }
+
+  .section-title {
+    font-size: 13px;
+    font-weight: 800;
+    color: var(--navy);
+    letter-spacing: 0.5px;
+    margin-bottom: 18px;
+    padding-left: 10px;
+    border-left: 3px solid var(--accent);
+  }
+
+  .field { margin-bottom: 16px; }
+  .field label {
+    display: block;
+    font-size: 12px;
+    font-weight: 700;
+    color: var(--gray7);
+    margin-bottom: 6px;
+    letter-spacing: 0.3px;
+  }
+  .field label span { color: var(--red); margin-left: 2px; }
+
+  input[type="text"], input[type="time"], textarea, select {
+    width: 100%;
+    padding: 10px 14px;
+    border-radius: 10px;
+    border: 1.5px solid var(--gray2);
+    font-size: 14px;
+    font-family: 'Noto Sans KR', sans-serif;
+    background: var(--gray0);
+    color: var(--gray9);
+    outline: none;
+    transition: border-color 0.2s, box-shadow 0.2s;
+  }
+  input[type="text"]:focus,
+  input[type="time"]:focus,
+  textarea:focus { border-color: var(--blue-light); box-shadow: 0 0 0 3px rgba(59,130,246,0.12); }
+
+  textarea { resize: vertical; min-height: 70px; line-height: 1.7; }
+
+  .chip-group { display: flex; flex-wrap: wrap; gap: 7px; }
+  .chip {
+    padding: 7px 15px;
+    border-radius: 20px;
+    border: 1.5px solid var(--gray2);
+    background: var(--gray0);
+    color: var(--gray7);
+    font-size: 13px;
+    font-weight: 600;
+    cursor: pointer;
+    font-family: inherit;
+    transition: all 0.2s;
+  }
+  .chip:hover { border-color: var(--blue-light); color: var(--blue); }
+  .chip.selected { background: var(--blue); border-color: var(--blue); color: #fff; }
+
+  .time-row { display: flex; gap: 12px; }
+  .time-row .field { flex: 1; }
+
+  .content-list { display: flex; flex-direction: column; gap: 7px; margin-bottom: 8px; }
+  .content-item { display: flex; gap: 7px; align-items: center; }
+  .content-item input { flex: 1; }
+  .btn-remove {
+    width: 32px; height: 32px; flex-shrink: 0;
+    border-radius: 8px; border: none;
+    background: #fee2e2; color: var(--red);
+    cursor: pointer; font-size: 15px;
+    display: flex; align-items: center; justify-content: center;
+    transition: background 0.2s;
+  }
+  .btn-remove:hover { background: #fca5a5; }
+  .btn-add {
+    width: 100%; padding: 9px;
+    border: 1.5px dashed var(--blue-light);
+    border-radius: 10px;
+    background: #eff6ff;
+    color: var(--blue);
+    font-size: 13px; font-weight: 700;
+    cursor: pointer; font-family: inherit;
+    transition: all 0.2s;
+  }
+  .btn-add:hover { background: #dbeafe; }
+
+  .info-box {
+    background: #eff6ff;
+    border-radius: 10px;
+    padding: 12px 16px;
+    margin-top: 14px;
+    font-size: 13px;
+    line-height: 1.7;
+  }
+  .info-box .ib-time { color: var(--blue); font-weight: 700; }
+  .info-box .ib-sub  { color: var(--gray5); }
+  .info-box .ib-yebi { font-weight: 700; }
+  .info-box .ib-yebi.yes { color: var(--green); }
+  .info-box .ib-yebi.no  { color: var(--gray5); }
+
+  /* ─── Nav ─── */
+  .nav { display: flex; gap: 10px; margin-top: 24px; }
+  .btn-prev, .btn-next, .btn-submit {
+    padding: 13px 20px;
+    border-radius: 11px;
+    border: none;
+    font-size: 14px; font-weight: 700;
+    cursor: pointer; font-family: inherit;
+    transition: all 0.2s;
+  }
+  .btn-prev { flex: 1; background: var(--gray1); color: var(--gray7); }
+  .btn-prev:hover { background: var(--gray2); }
+  .btn-next { flex: 2; background: var(--blue); color: #fff; }
+  .btn-next:hover { background: #1e40af; }
+  .btn-next:disabled { background: var(--gray2); color: var(--gray5); cursor: not-allowed; }
+  .btn-submit { flex: 2; background: var(--navy); color: #fff; }
+  .btn-submit:hover { background: var(--navy2); }
+
+  /* ─── Confirm view ─── */
+  .confirm-section {
+    background: var(--gray0);
+    border-radius: 12px;
+    padding: 14px 18px;
+    margin-bottom: 12px;
+  }
+  .confirm-section-title {
+    font-size: 11px;
+    font-weight: 800;
+    letter-spacing: 1.5px;
+    color: var(--blue);
+    margin-bottom: 10px;
+    text-transform: uppercase;
+  }
+  .confirm-row {
+    display: flex;
+    gap: 10px;
+    padding: 7px 0;
+    border-bottom: 1px solid var(--gray2);
+    font-size: 13px;
+  }
+  .confirm-row:last-child { border-bottom: none; }
+  .confirm-key { color: var(--gray5); min-width: 72px; flex-shrink: 0; }
+  .confirm-val { color: var(--gray9); font-weight: 600; flex: 1; word-break: keep-all; }
+  .confirm-val.accent { color: var(--blue); }
+  .confirm-val.green  { color: var(--green); }
+
+  /* ─── Result ─── */
+  #result-view { display: none; }
+  .result-header {
+    background: linear-gradient(135deg, var(--navy) 0%, var(--navy2) 100%);
+    padding: 28px 32px 22px;
+    position: relative;
+  }
+  .result-header::before {
+    content: '📋';
+    position: absolute;
+    right: 28px; top: 22px;
+    font-size: 36px;
+    opacity: 0.4;
+  }
+  .result-header .eyebrow { font-size: 10px; font-weight: 700; letter-spacing: 3px; color: var(--accent); margin-bottom: 5px; }
+  .result-header h2 { font-family: 'Noto Serif KR', serif; font-size: 22px; font-weight: 900; color: #fff; margin-bottom: 3px; }
+  .result-header p  { font-size: 12px; color: rgba(255,255,255,0.5); }
+
+  .result-body { padding: 24px 28px 28px; }
+
+  .report-card {
+    border-radius: 12px;
+    padding: 16px 18px;
+    margin-bottom: 14px;
+  }
+  .report-card.blue { background: #eff6ff; }
+  .report-card.green { background: #f0fdf4; }
+  .report-card.dark { background: var(--navy); color: #fff; }
+  .report-card .rc-title {
+    font-size: 11px; font-weight: 800; letter-spacing: 1.5px;
+    margin-bottom: 10px;
+  }
+  .report-card.blue .rc-title  { color: var(--blue); }
+  .report-card.green .rc-title { color: var(--green); }
+  .report-card.dark .rc-title  { color: rgba(255,255,255,0.5); }
+  .rc-row { display: flex; gap: 10px; padding: 7px 0; border-bottom: 1px solid; font-size: 13px; }
+  .report-card.blue  .rc-row { border-color: #dbeafe; }
+  .report-card.green .rc-row { border-color: #bbf7d0; }
+  .rc-row:last-child { border-bottom: none; }
+  .rc-key { min-width: 68px; flex-shrink: 0; }
+  .report-card.blue  .rc-key { color: var(--blue-light); }
+  .report-card.green .rc-key { color: #34d399; }
+  .rc-val { font-weight: 600; flex: 1; }
+  .report-card.blue  .rc-val { color: var(--gray9); }
+  .report-card.green .rc-val { color: var(--gray9); }
+  .report-card.dark  .rc-val { color: #fff; }
+
+  .msg-box {
+    background: var(--navy);
+    border-radius: 12px;
+    padding: 18px 20px;
+    margin-bottom: 18px;
+  }
+  .msg-box .msg-title { font-size: 11px; font-weight: 800; letter-spacing: 1.5px; color: #93c5fd; margin-bottom: 10px; }
+  .msg-box p { font-size: 13px; color: rgba(255,255,255,0.88); line-height: 1.9; word-break: keep-all; }
+
+  .btn-reset {
+    width: 100%; padding: 13px;
+    background: var(--gray1); border: none;
+    border-radius: 11px; font-size: 14px; font-weight: 700;
+    color: var(--gray7); cursor: pointer; font-family: inherit;
+    transition: background 0.2s;
+  }
+  .btn-reset:hover { background: var(--gray2); }
+
+  .btn-kakao {
+    width: 100%; padding: 13px;
+    background: #FEE500; border: none;
+    border-radius: 11px; font-size: 14px; font-weight: 700;
+    color: #3C1E1E; cursor: pointer; font-family: inherit;
+    transition: all 0.2s;
+    margin-bottom: 10px;
+    display: flex; align-items: center; justify-content: center; gap: 8px;
+  }
+  .btn-kakao:hover { background: #f0d800; transform: translateY(-1px); box-shadow: 0 4px 12px rgba(254,229,0,0.4); }
+  .btn-kakao:active { transform: translateY(0); }
+  .kakao-icon { font-size: 18px; }
+  .copy-toast {
+    position: fixed; bottom: 30px; left: 50%; transform: translateX(-50%);
+    background: rgba(0,0,0,0.8); color: #fff;
+    padding: 10px 22px; border-radius: 20px; font-size: 13px; font-weight: 600;
+    opacity: 0; pointer-events: none;
+    transition: opacity 0.3s;
+    z-index: 9999;
+  }
+  .copy-toast.show { opacity: 1; }
+
+  @media (max-width: 480px) {
+    body { padding: 16px 10px 50px; }
+    .card-header, .card-body, .result-body { padding-left: 18px; padding-right: 18px; }
+    .step-bar { padding: 16px 14px 0; }
+  }
+</style>
+</head>
+<body>
+
+<div id="copy-toast" class="copy-toast">📋 카카오톡에 붙여넣기 준비 완료!</div>
+
+<!-- ══════════════════════════════════════════
+     FORM VIEW
+══════════════════════════════════════════ -->
+<div class="card" id="form-view">
+
+  <div class="card-header">
+    <div class="header-eyebrow">Business Trip Report</div>
+    <div class="header-title">출장 보고서</div>
+    <div class="header-date" id="header-date"></div>
+  </div>
+
+  <!-- Step bar -->
+  <div class="step-bar" id="step-bar"></div>
+
+  <div class="card-body">
+    <!-- Step 1 -->
+    <div class="step-panel" id="panel-1">
+      <div class="section-title">기본 정보</div>
+
+      <div class="field">
+        <label>성명 <span>*</span></label>
+        <input type="text" id="f-name" placeholder="홍길동" />
+      </div>
+
+      <div class="field">
+        <label>직위 <span>*</span></label>
+        <div class="chip-group" id="chips-position">
+          <button class="chip" data-val="일자리담당자">일자리담당자</button>
+          <button class="chip" data-val="주임">주임</button>
+          <button class="chip" data-val="대리">대리</button>
+          <button class="chip" data-val="과장">과장</button>
+          <button class="chip" data-val="부장">부장</button>
+          <button class="chip" data-val="센터장">센터장</button>
+        </div>
+        <input type="hidden" id="f-position" value="" />
+      </div>
+
+      <div class="field">
+        <label>사업단명 <span>*</span></label>
+        <input type="text" id="f-dept" placeholder="○○사업단" />
+      </div>
+    </div>
+
+    <!-- Step 2 -->
+    <div class="step-panel" id="panel-2" style="display:none">
+      <div class="section-title">출장 내용</div>
+
+      <div class="field">
+        <label>출장 목적 <span>*</span></label>
+        <input type="text" id="f-purpose" placeholder="예) 업무 협의 및 현장 방문" />
+      </div>
+
+      <div class="field">
+        <label>출장지 <span>*</span></label>
+        <input type="text" id="f-dest" placeholder="예) ○○시청 / ○○센터" />
+      </div>
+
+      <div class="field">
+        <label>수행 내용 <span>*</span></label>
+        <div class="content-list" id="content-list"></div>
+        <button class="btn-add" id="btn-add-content">+ 항목 추가</button>
+      </div>
+    </div>
+
+    <!-- Step 3 -->
+    <div class="step-panel" id="panel-3" style="display:none">
+      <div class="section-title">이동 수단 &amp; 시간</div>
+
+      <div class="field">
+        <label>이동수단 <span>*</span></label>
+        <div class="chip-group" id="chips-vehicle">
+          <button class="chip" data-val="스타리아">🚐 스타리아</button>
+          <button class="chip" data-val="캐스퍼">🚗 캐스퍼</button>
+          <button class="chip" data-val="베뉴">🚙 베뉴</button>
+          <button class="chip" data-val="자차">🚘 자차</button>
+          <button class="chip" data-val="도보">🚶 도보</button>
+        </div>
+        <input type="hidden" id="f-vehicle" value="" />
+      </div>
+
+      <div class="field">
+        <label>동승자</label>
+        <input type="text" id="f-passengers" placeholder="예) 김○○ 주임, 박○○ 대리  (없으면 공란)" />
+      </div>
+
+      <div class="time-row">
+        <div class="field">
+          <label>출발 시간 <span>*</span></label>
+          <input type="time" id="f-start" value="09:00" />
+        </div>
+        <div class="field">
+          <label>도착 시간 <span>*</span></label>
+          <input type="time" id="f-end" value="14:00" />
+        </div>
+      </div>
+
+      <div class="info-box" id="time-info" style="display:none">
+        <div class="ib-time" id="ib-actual"></div>
+        <div class="ib-sub"  id="ib-apply"></div>
+        <div class="ib-yebi" id="ib-yebi"></div>
+      </div>
+    </div>
+
+    <!-- Step 4 -->
+    <div class="step-panel" id="panel-4" style="display:none">
+      <div class="section-title">최종 확인</div>
+      <div id="confirm-area"></div>
+    </div>
+
+    <!-- Nav -->
+    <div class="nav" id="nav-bar"></div>
+  </div>
+</div>
+
+<!-- ══════════════════════════════════════════
+     RESULT VIEW
+══════════════════════════════════════════ -->
+<div class="card" id="result-view">
+  <div class="result-header">
+    <div class="eyebrow">Report Complete</div>
+    <h2>출장 보고 완료</h2>
+    <p>부장님께 전달할 보고 내용이 정리되었습니다</p>
+  </div>
+  <div class="result-body" id="result-body"></div>
+</div>
+
+<script>
+/* ─── 날짜 유틸 ─── */
+const DAYS = ['일','월','화','수','목','금','토'];
+function todayStr() {
+  const d = new Date();
+  return `${d.getFullYear()}년 ${d.getMonth()+1}월 ${d.getDate()}일 (${DAYS[d.getDay()]})`;
+}
+
+/* ─── 시간 계산 ─── */
+function toMins(t) {
+  if (!t) return 0;
+  const [h,m] = t.split(':').map(Number);
+  return h*60+m;
+}
+function fmtTime(mins) {
+  const h = String(Math.floor(mins/60)).padStart(2,'0');
+  const m = String(mins%60).padStart(2,'0');
+  return `${h}:${m}`;
+}
+function fmtDur(mins) {
+  if (mins <= 0) return '0시간 00분';
+  return `${Math.floor(mins/60)}시간 ${String(mins%60).padStart(2,'0')}분`;
+}
+function clamp(v, lo, hi) { return Math.max(lo, Math.min(hi, v)); }
+
+/* ─── 여비 판정 ─── */
+function checkYebi(vehicle, totalMins) {
+  if (vehicle === '자차') return true;
+  if (vehicle === '도보') return totalMins >= 60;
+  return totalMins >= 240;
+}
+
+/* ─── 상태 ─── */
+let step = 1;
+const STEPS = ['기본정보','출장내용','이동수단','최종확인'];
+
+/* ─── DOM 준비 후 초기화 ─── */
+document.addEventListener('DOMContentLoaded', function() {
+  // 모바일에서 time input 기본값 보장
+  const startEl = document.getElementById('f-start');
+  const endEl   = document.getElementById('f-end');
+  if (!startEl.value) startEl.value = '09:00';
+  if (!endEl.value)   endEl.value   = '14:00';
+
+  document.getElementById('header-date').textContent = todayStr();
+  addContentItem();
+  renderStepBar();
+  renderNav();
+
+  /* ─── 칩 클릭 ─── */
+  document.querySelectorAll('#chips-position .chip').forEach(btn => {
+    btn.addEventListener('click', () => {
+      document.querySelectorAll('#chips-position .chip').forEach(b => b.classList.remove('selected'));
+      btn.classList.add('selected');
+      document.getElementById('f-position').value = btn.dataset.val;
+      refreshNextBtn();
+    });
+  });
+  document.querySelectorAll('#chips-vehicle .chip').forEach(btn => {
+    btn.addEventListener('click', () => {
+      document.querySelectorAll('#chips-vehicle .chip').forEach(b => b.classList.remove('selected'));
+      btn.classList.add('selected');
+      document.getElementById('f-vehicle').value = btn.dataset.val;
+      updateTimeInfo();
+      refreshNextBtn();
+    });
+  });
+
+  /* ─── 시간 변화 감지 ─── */
+  ['f-start','f-end'].forEach(id => {
+    document.getElementById(id).addEventListener('change', updateTimeInfo);
+    document.getElementById(id).addEventListener('input', updateTimeInfo);
+  });
+
+  /* ─── 수행내용 추가 버튼 ─── */
+  document.getElementById('btn-add-content').addEventListener('click', addContentItem);
+});
+
+function updateTimeInfo() {
+  const s = document.getElementById('f-start').value;
+  const e = document.getElementById('f-end').value;
+  const v = document.getElementById('f-vehicle').value;
+  const box = document.getElementById('time-info');
+  if (!s || !e) { box.style.display = 'none'; return; }
+
+  const sm = toMins(s), em = toMins(e);
+  const total = em - sm;
+  if (total <= 0) { box.style.display = 'none'; return; }
+
+  const appStart = fmtTime(clamp(sm - 30, 9*60, 18*60));
+  const appEnd   = fmtTime(clamp(em + 30, 9*60, 18*60));
+  const appDur   = toMins(appEnd) - toMins(appStart);
+  const yebi     = v ? checkYebi(v, total) : null;
+
+  box.style.display = 'block';
+  document.getElementById('ib-actual').textContent =
+    `실제 출장: ${s} ~ ${e}  (${fmtDur(total)})`;
+  document.getElementById('ib-apply').textContent =
+    `신청서 시간 (±30분): ${appStart} ~ ${appEnd}  (${fmtDur(appDur)})`;
+
+  const yEl = document.getElementById('ib-yebi');
+  if (yebi === null) {
+    yEl.textContent = '';
+  } else {
+    yEl.textContent = yebi ? '✅ 여비 지급 대상' : '❌ 여비 미지급 대상';
+    yEl.className = 'ib-yebi ' + (yebi ? 'yes' : 'no');
+  }
+}
+
+/* ─── 수행내용 추가 ─── */
+function addContentItem(val='') {
+  const list = document.getElementById('content-list');
+  const idx = list.children.length;
+  const div = document.createElement('div');
+  div.className = 'content-item';
+  div.innerHTML = `
+    <input type="text" class="content-input" placeholder="항목 ${idx+1}" value="${val}" />
+    <button class="btn-remove" onclick="this.parentElement.remove()">✕</button>`;
+  list.appendChild(div);
+}
+
+function getContents() {
+  return Array.from(document.querySelectorAll('.content-input'))
+    .map(i => i.value.trim()).filter(Boolean);
+}
+
+/* ─── 유효성 ─── */
+function canNext() {
+  if (step === 1) {
+    return document.getElementById('f-name').value.trim() &&
+           document.getElementById('f-position').value &&
+           document.getElementById('f-dept').value.trim();
+  }
+  if (step === 2) {
+    return document.getElementById('f-purpose').value.trim() &&
+           document.getElementById('f-dest').value.trim() &&
+           getContents().length > 0;
+  }
+  if (step === 3) {
+    const sVal = document.getElementById('f-start').value || '09:00';
+    const eVal = document.getElementById('f-end').value || '14:00';
+    const s = toMins(sVal);
+    const e = toMins(eVal);
+    return !!document.getElementById('f-vehicle').value && e > s;
+  }
+  return true;
+}
+
+/* ─── 스텝 바 렌더 ─── */
+function renderStepBar() {
+  const bar = document.getElementById('step-bar');
+  bar.innerHTML = '';
+  STEPS.forEach((label, i) => {
+    const num = i + 1;
+    const isDone   = step > num;
+    const isActive = step === num;
+    const circleClass = isDone ? 'done' : isActive ? 'active' : '';
+    const labelClass  = isDone ? 'done' : isActive ? 'active' : '';
+    bar.innerHTML += `
+      <div class="step-item">
+        <div class="step-circle ${circleClass}">${isDone ? '✓' : num}</div>
+        <span class="step-label ${labelClass}">${label}</span>
+      </div>`;
+    if (i < STEPS.length - 1) {
+      bar.innerHTML += `<div class="step-line ${isDone ? 'done' : ''}"></div>`;
+    }
+  });
+}
+
+function refreshNextBtn() {
+  const btn = document.querySelector('.btn-next');
+  if (btn) btn.disabled = !canNext();
+}
+
+/* ─── 네비 렌더 ─── */
+function renderNav() {
+  const nav = document.getElementById('nav-bar');
+  nav.innerHTML = '';
+
+  if (step > 1) {
+    const prev = document.createElement('button');
+    prev.className = 'btn-prev';
+    prev.textContent = '← 이전';
+    prev.onclick = () => goStep(step - 1);
+    nav.appendChild(prev);
+  }
+
+  if (step < 4) {
+    const next = document.createElement('button');
+    next.className = 'btn-next';
+    next.textContent = '다음 →';
+    next.disabled = !canNext();
+    next.onclick = () => { if (canNext()) goStep(step + 1); };
+    nav.appendChild(next);
+
+    // 실시간 유효성 체크 (input + change 모두)
+    setTimeout(() => {
+      const inputs = document.getElementById(`panel-${step}`).querySelectorAll('input, textarea');
+      inputs.forEach(el => {
+        el.addEventListener('input', refreshNextBtn);
+        el.addEventListener('change', refreshNextBtn);
+      });
+    }, 0);
+  } else {
+    const sub = document.createElement('button');
+    sub.className = 'btn-submit';
+    sub.textContent = '📋 보고서 제출';
+    sub.onclick = submitReport;
+    nav.appendChild(sub);
+  }
+}
+
+/* ─── 스텝 전환 ─── */
+function goStep(n) {
+  document.getElementById(`panel-${step}`).style.display = 'none';
+  step = n;
+  document.getElementById(`panel-${step}`).style.display = 'block';
+  if (step === 4) renderConfirm();
+  renderStepBar();
+  renderNav();
+  window.scrollTo({ top: 0, behavior: 'smooth' });
+}
+
+/* ─── 최종확인 렌더 ─── */
+function renderConfirm() {
+  const name     = document.getElementById('f-name').value.trim();
+  const position = document.getElementById('f-position').value;
+  const dept     = document.getElementById('f-dept').value.trim();
+  const purpose  = document.getElementById('f-purpose').value.trim();
+  const dest     = document.getElementById('f-dest').value.trim();
+  const vehicle  = document.getElementById('f-vehicle').value;
+  const pass     = document.getElementById('f-passengers').value.trim();
+  const s        = document.getElementById('f-start').value;
+  const e        = document.getElementById('f-end').value;
+  const total    = toMins(e) - toMins(s);
+  const appStart = fmtTime(clamp(toMins(s)-30, 9*60, 18*60));
+  const appEnd   = fmtTime(clamp(toMins(e)+30, 9*60, 18*60));
+  const appDur   = toMins(appEnd) - toMins(appStart);
+  const yebi     = checkYebi(vehicle, total);
+  const contents = getContents();
+
+  const area = document.getElementById('confirm-area');
+  area.innerHTML = `
+    <div class="confirm-section">
+      <div class="confirm-section-title">기본 정보</div>
+      <div class="confirm-row"><span class="confirm-key">성명</span><span class="confirm-val">${position} ${name}</span></div>
+      <div class="confirm-row"><span class="confirm-key">사업단</span><span class="confirm-val">${dept}</span></div>
+    </div>
+    <div class="confirm-section">
+      <div class="confirm-section-title">출장 내용</div>
+      <div class="confirm-row"><span class="confirm-key">목적</span><span class="confirm-val">${purpose}</span></div>
+      <div class="confirm-row"><span class="confirm-key">출장지</span><span class="confirm-val">${dest}</span></div>
+      <div class="confirm-row"><span class="confirm-key">수행내용</span>
+        <span class="confirm-val">${contents.map(c=>`· ${c}`).join('<br>')}</span>
+      </div>
+    </div>
+    <div class="confirm-section">
+      <div class="confirm-section-title">이동 &amp; 시간</div>
+      <div class="confirm-row"><span class="confirm-key">이동수단</span><span class="confirm-val">${vehicle}</span></div>
+      ${pass ? `<div class="confirm-row"><span class="confirm-key">동승자</span><span class="confirm-val">${pass}</span></div>` : ''}
+      <div class="confirm-row"><span class="confirm-key">실제시간</span><span class="confirm-val accent">${s} ~ ${e}  (${fmtDur(total)})</span></div>
+      <div class="confirm-row"><span class="confirm-key">신청서</span><span class="confirm-val">${appStart} ~ ${appEnd}  (${fmtDur(appDur)})</span></div>
+      <div class="confirm-row"><span class="confirm-key">여비</span><span class="confirm-val ${yebi?'green':''}">${yebi?'✅ 지급':'❌ 미지급'}</span></div>
+    </div>`;
+}
+
+/* ─── 제출 ─── */
+function submitReport() {
+  const name     = document.getElementById('f-name').value.trim();
+  const position = document.getElementById('f-position').value;
+  const dept     = document.getElementById('f-dept').value.trim();
+  const purpose  = document.getElementById('f-purpose').value.trim();
+  const dest     = document.getElementById('f-dest').value.trim();
+  const vehicle  = document.getElementById('f-vehicle').value;
+  const pass     = document.getElementById('f-passengers').value.trim();
+  const s        = document.getElementById('f-start').value;
+  const e        = document.getElementById('f-end').value;
+  const total    = toMins(e) - toMins(s);
+  const appStart = fmtTime(clamp(toMins(s)-30, 9*60, 18*60));
+  const appEnd   = fmtTime(clamp(toMins(e)+30, 9*60, 18*60));
+  const appDur   = toMins(appEnd) - toMins(appStart);
+  const yebi     = checkYebi(vehicle, total);
+  const status   = ['자차','도보'].includes(vehicle) ? '해당없음' : '이상없음';
+  const contents = getContents();
+  const today    = todayStr();
+
+  const passengerMsg = pass ? ` 동승자는 ${pass}이며,` : '';
+
+  const bodyEl = document.getElementById('result-body');
+  bodyEl.innerHTML = `
+    <div class="report-card blue">
+      <div class="rc-title">📌 출장복명서</div>
+      <div class="rc-row"><span class="rc-key">일자</span><span class="rc-val">${today}</span></div>
+      <div class="rc-row"><span class="rc-key">사업단</span><span class="rc-val">${dept}</span></div>
+      <div class="rc-row"><span class="rc-key">직위/성명</span><span class="rc-val">${position} ${name}</span></div>
+      <div class="rc-row"><span class="rc-key">목적</span><span class="rc-val">${purpose}</span></div>
+      <div class="rc-row"><span class="rc-key">출장지</span><span class="rc-val">${dest}</span></div>
+      <div class="rc-row"><span class="rc-key">실제시간</span><span class="rc-val">${s} ~ ${e}  (${fmtDur(total)})</span></div>
+      <div class="rc-row"><span class="rc-key">이동수단</span><span class="rc-val">${vehicle}</span></div>
+      <div class="rc-row"><span class="rc-key">차량상태</span><span class="rc-val">${status}</span></div>
+      ${pass ? `<div class="rc-row"><span class="rc-key">동승자</span><span class="rc-val">${pass}</span></div>` : ''}
+      <div class="rc-row"><span class="rc-key">여비</span><span class="rc-val">${yebi ? '● 지급' : '● 미지급'}</span></div>
+    </div>
+
+    <div class="report-card green">
+      <div class="rc-title">📌 출장신청서</div>
+      <div class="rc-row"><span class="rc-key">신청시간</span><span class="rc-val">${appStart} ~ ${appEnd}  (${fmtDur(appDur)})</span></div>
+    </div>
+
+    <div class="report-card dark">
+      <div class="rc-title">📋 수행내용</div>
+      ${contents.map(c=>`<div class="rc-row" style="border-color:rgba(255,255,255,0.08)"><span class="rc-val">· ${c}</span></div>`).join('')}
+    </div>
+
+    <div class="msg-box">
+      <div class="msg-title">💬 부장님께 보고 메시지</div>
+      <p id="kakao-msg-text">
+        안녕하십니까, ${position} ${name}입니다.<br>
+        ${today} 출장 복귀 보고 드립니다.<br>
+        ${dest} 방면으로 <strong style="color:#93c5fd">${purpose}</strong> 건으로 출장을 다녀왔으며,
+        실제 출장 시간은 ${s}부터 ${e}까지 총 ${fmtDur(total)} 소요되었습니다.${passengerMsg}
+      </p>
+    </div>
+
+    <button class="btn-kakao" onclick="copyKakao()">
+      <span class="kakao-icon">💬</span> 카카오톡으로 복사하기
+    </button>
+    <button class="btn-reset" onclick="resetAll()">🔄 새 출장 기록하기</button>
+  `;
+
+  document.getElementById('form-view').style.display = 'none';
+  document.getElementById('result-view').style.display = 'block';
+  window.scrollTo({ top: 0, behavior: 'smooth' });
+}
+
+/* ─── 카카오톡 복사 ─── */
+function copyKakao() {
+  const msgEl = document.getElementById('kakao-msg-text');
+  if (!msgEl) return;
+
+  // HTML -> 순수 텍스트 변환
+  let text = msgEl.innerHTML
+    .replace(/<br\s*\/?>/gi, '\n')
+    .replace(/<strong[^>]*>(.*?)<\/strong>/gi, '$1')
+    .replace(/<[^>]+>/g, '')
+    .trim();
+
+  if (navigator.clipboard && window.isSecureContext) {
+    navigator.clipboard.writeText(text).then(() => showToast());
+  } else {
+    const ta = document.createElement('textarea');
+    ta.value = text;
+    ta.style.position = 'fixed';
+    ta.style.opacity = '0';
+    document.body.appendChild(ta);
+    ta.select();
+    document.execCommand('copy');
+    document.body.removeChild(ta);
+    showToast();
+  }
+}
+
+function showToast() {
+  const toast = document.getElementById('copy-toast');
+  toast.classList.add('show');
+  setTimeout(() => toast.classList.remove('show'), 2500);
+}
+
+/* ─── 초기화 ─── */
+function resetAll() {
+  document.getElementById('result-view').style.display = 'none';
+  document.getElementById('form-view').style.display = 'block';
+
+  step = 1;
+  document.getElementById('f-name').value = '';
+  document.getElementById('f-position').value = '';
+  document.getElementById('f-dept').value = '';
+  document.getElementById('f-purpose').value = '';
+  document.getElementById('f-dest').value = '';
+  document.getElementById('f-vehicle').value = '';
+  document.getElementById('f-passengers').value = '';
+  document.getElementById('f-start').value = '09:00';
+  document.getElementById('f-end').value = '14:00';
+  document.getElementById('content-list').innerHTML = '';
+  addContentItem();
+
+  document.querySelectorAll('.chip').forEach(c => c.classList.remove('selected'));
+  document.getElementById('time-info').style.display = 'none';
+
+  for (let i = 1; i <= 4; i++) {
+    document.getElementById(`panel-${i}`).style.display = i === 1 ? 'block' : 'none';
+  }
+
+  renderStepBar();
+  renderNav();
+  window.scrollTo({ top: 0, behavior: 'smooth' });
+}
+</script>
+</body>
+</html>
